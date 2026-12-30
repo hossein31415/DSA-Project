@@ -4,7 +4,7 @@ HashTable::HashTable() = default;
 
 HashTable::~HashTable() {
     for(int i = 0; i < kBucketCount; i++) {
-        for(auto* item = buckets_[i].head(); item != nullptr; item -> next) {
+        for(auto* item = buckets_[i].head(); item != nullptr; item = item -> next) {
             delete item -> value;
         }
     }
