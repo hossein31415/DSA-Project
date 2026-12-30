@@ -21,6 +21,8 @@ private:
 
     // TODO: storage and collision handling.
     // Raw arrays are allowed here; STL containers are not.
+    static constexpr int kBucketCount = 1009;
+    DynamicList<Node*> buckets_[kBucketCount];
 };
 
 #endif
