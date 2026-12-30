@@ -19,8 +19,9 @@ public:
 private:
     int hash(int number) const;
 
-    // TODO: storage and collision handling.
-    // Raw arrays are allowed here; STL containers are not.
+    // Separate chaining: each bucket is a linked list of nodes.
+    static constexpr int kBucketCount = 1009;
+    DynamicList<Node*> buckets_[kBucketCount];
 };
 
 #endif
