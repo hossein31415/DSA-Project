@@ -104,14 +104,40 @@ bool Graph::updateEdge(int a, int b, int cost)
     return true;
 }
 
-bool Graph::closeEdge(int a, int b) {
-    // TODO: keep cost; invalidate cache on real change.
-    return false;
+bool Graph::closeEdge(int a, int b) 
+{
+    Edge* from = nullptr;
+    Edge* to = nullptr;
+    if (!findStreet(a, b, from, to))
+    {
+        return false;
+    }
+    if (from->closed == false)
+    {
+        from->closed = true;
+        to->closed = true;
+
+        invalidateDijkstraCache();
+    }
+    return true;
 }
 
-bool Graph::openEdge(int a, int b) {
-    // TODO: keep cost; invalidate cache on real change.
-    return false;
+bool Graph::openEdge(int a, int b) 
+{
+    Edge* from = nullptr;
+    Edge* to = nullptr;
+    if (!findStreet(a, b, from, to))
+    {
+        return false;
+    }
+    if (from->closed == true)
+    {
+        from->closed = false;
+        to->closed = false;
+
+        invalidateDijkstraCache();
+    }
+    return true;
 }
 
 bool Graph::hasNode(int number) const 
