@@ -2,6 +2,7 @@
 #include "DynamicList.hpp"
 #include <iostream>
 
+//اضافه کردن یک کافه
 bool Graph::addNode(int number) 
 {
     if (hasNode(number))
@@ -63,6 +64,27 @@ Edge* Graph::findEdge(Node* u, const Node* v)
     return nullptr;
 }
 
+//به جای اینکه آدرس یال رو بده میاد برای ما دوتا کافه و خیابون یا یال بین دو کافه رو میگه کجاست البته به شرط وجود
+bool Graph::findStreet(int a, int b, Edge*& from, Edge*& to) const
+{
+    Node* u = nodes_.find(a);
+    Node* v = nodes_.find(b);
+
+    if (u == nullptr || v == nullptr)
+    {
+        return false;
+    }
+    from = findEdge(u, v);
+    to = findEdge(v,u);
+    return from != nullptr && to != nullptr;
+}
+
+// به کمک فایند استریت میاد ببینه بین دوکافه یالی هست یا نه
+bool Graph::hasEdge(int a, int b) const {
+    Edge* from= nullptr;
+    Edge* to = nullptr;
+    return findStreet(a, b, from, to);
+}
 
 bool Graph::updateEdge(int a, int b, int cost) {
     // TODO: keep open/closed state; invalidate cache on real change.
@@ -81,7 +103,7 @@ bool Graph::openEdge(int a, int b) {
 
 bool Graph::hasNode(int number) const 
 {
-    bool res = nodes_.find(number) != nullptr;
+    bool res = (nodes_.find(number) != nullptr);
     return res;
 }
 
