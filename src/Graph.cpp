@@ -23,10 +23,46 @@ bool Graph::addNode(int number)
     return true;
 }
 
-bool Graph::addEdge(int a, int b, int cost) {
-    // TODO: validate input; store in both directions.
-    return false;
+// باید اول هر کافه باشه بعدش باید ببینیم یالی هست بینشون یا نه بعدش هم اگر نبود اضافه می کنیم
+// وزن یال هم نمیتونه منفی باشه منطقا
+bool Graph::addEdge(int a, int b, int cost)
+{
+    Node* u = nodes_.find(a);
+    Node* v = nodes_.find(b);
+
+    if (u== nullptr || v == nullptr ||  u==v || cost <0)
+    {
+        return false;
+    }
+    if (findEdge(u,v) != nullptr )
+    {
+        return false;
+    }
+
+    u->edges.pushBack(Edge { v, cost, false});
+    v->edges.pushBack (Edge{ u, cost,false});
+
+    invalidateDijkstraCache();
+
+    return true;   
 }
+
+
+//داخل لیست یال های یکی از کافه ها می چرخیم ببینیم آیا یالی هست که با اون یکی کافه مرتبطش کنه 
+//اگر یالی بین شون بود آدرس اون یال رو میدیم بیرون و گرنه نال
+Edge* Graph::findEdge(Node* u, const Node* v) 
+{
+    for (auto* item = u->edges.head(); item != nullptr; item = item->next)
+    {
+        if (item->value.target == v)
+        {
+            return &item->value;
+        }
+
+    }
+    return nullptr;
+}
+
 
 bool Graph::updateEdge(int a, int b, int cost) {
     // TODO: keep open/closed state; invalidate cache on real change.
