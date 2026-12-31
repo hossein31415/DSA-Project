@@ -1,4 +1,5 @@
 #include "Graph.hpp"
+#include "DynamicList.hpp"
 #include <iostream>
 
 bool Graph::addNode(int /*number*/) {
@@ -31,9 +32,9 @@ bool Graph::hasNode(int /*number*/) const {
     return false;
 }
 
-void Graph::printDfsOrder() {
-    // TODO: space-separated, one line; open edges only; independent runs.
-}
+// void Graph::printDfsOrder() {
+//     // TODO: space-separated, one line; open edges only; independent runs.
+// 
 
 void Graph::printFairMeetingNodes(const DynamicList<int>& /*participants*/) {
     // TODO: skip cafes unreachable for anyone; print all best cafes
@@ -54,6 +55,73 @@ void Graph::invalidateDijkstraCache() {
     // TODO: bump graphVersion_; stale caches are detected lazily.
 }
 
-void Graph::dfs(Node* /*node*/) {
-    // TODO: skip closed edges; reset visited afterwards.
+// void Graph::dfs(Node* /*node*/) {
+//     // TODO: skip closed edges; reset visited afterwards.
+// }
+void Graph::dfs(Node* node,DynamicList<Node*>& visited,DynamicList<int>& order){
+    if (node== nullptr)
+    {
+        return;
+    }
+    //خب اول بررسی میکنم که خالی نباشه ولی اگه خالی نبودش باید بازدیدای قبلی رو بررسی کنیم 
+    for (auto* item = visited.head(); item != nullptr; item = item->next)
+    {
+        if (item->value == node){
+            return;
+        }
+    }
+
+    //اگه تا به اینجا برسه پس قبلا بازدید نشده بوده دیگه پس الان میزنیم بازدید شده 
+    visited.pushBack(node);
+    order.pushBack(node->number);
+
+    //الان که خودش اوکیه باید بریم ببینیم گراف های همسایه شو هم به صورت بازگشتی صدا بزنیم 
+    for (auto* item = node->edges.head(); item != nullptr; item = item->next) {
+
+        Edge& edge = item->value;
+
+        if (!edge.closed) {
+            dfs(edge.target, visited, order);
+        }
+    }
+    
+    
+}
+
+
+void Graph::dfsOrder(DynamicList<int>& order) {
+    // 1. پاک کردن خروجی قبلی
+    order.clear();
+    
+
+
+    // 2. ساخت لیست visited
+    DynamicList<Node*> visited;
+
+    // 3. بررسی خالی نبودن گراف
+    if (start_ == nullptr){
+    return;
+    }
+
+    // 4. شروع DFS از start_
+    dfs(start_, visited, order);
+}
+
+void Graph::printDfsOrder() {
+    DynamicList<int> order;
+
+    dfsOrder(order);
+
+    bool first = true;
+
+    for (auto* item = order.head(); item != nullptr; item = item->next) {
+        if (!first) {
+            std::cout << " ";
+        }
+
+        std::cout << item->value;
+        first = false;
+    }
+
+    std::cout << '\n';
 }
