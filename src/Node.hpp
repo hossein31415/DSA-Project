@@ -20,7 +20,8 @@ struct Node {
     int number;
     bool visited = false;
     DynamicList<Edge> edges;
-
+    long long tentative = -1;
+    bool settled = false;
     // Cached distances from this node; valid only if
     // dijkstraCacheVersion == the graph's current version.
     DynamicList<DijkstraResult> dijkstraResults;

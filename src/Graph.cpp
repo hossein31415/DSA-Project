@@ -240,3 +240,16 @@ void Graph::printDfsOrder() {
 
     std::cout << '\n';
 }
+
+void Graph::ensureDistances(Node* source)
+{
+    if (source->dijkstraCacheVersion != graphVersion_)
+    {
+        return;
+    }
+
+    for (auto* item = allNodes_.head(); item != nullptr; item = item->next)
+    {
+        item->value.
+    }
+}
