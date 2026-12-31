@@ -86,9 +86,22 @@ bool Graph::hasEdge(int a, int b) const {
     return findStreet(a, b, from, to);
 }
 
-bool Graph::updateEdge(int a, int b, int cost) {
-    // TODO: keep open/closed state; invalidate cache on real change.
-    return false;
+//بروزرسانی هزینه
+bool Graph::updateEdge(int a, int b, int cost) 
+{
+    Edge* from = nullptr;
+    Edge* to = nullptr;
+    if (cost<0 || !findStreet(a, b,from,to))
+    {
+        return false;
+    }
+    if (from->cost != cost) 
+    {
+        from->cost = cost;
+        to->cost = cost;
+        invalidateDijkstraCache();
+    }
+    return true;
 }
 
 bool Graph::closeEdge(int a, int b) {
