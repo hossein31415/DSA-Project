@@ -241,15 +241,57 @@ void Graph::printDfsOrder() {
     std::cout << '\n';
 }
 
+
+//محاسبه کوتاه ترین فاصله از کافه مبدا تا هر کدام از کافه ها
 void Graph::ensureDistances(Node* source)
 {
-    if (source->dijkstraCacheVersion != graphVersion_)
+    if (source->dijkstraCacheVersion== graphVersion_)
     {
-        return;
+        return; //قبلا بررسی کردم
     }
 
     for (auto* item = allNodes_.head(); item != nullptr; item = item->next)
     {
-        item->value.
+        item->value->tentative = -1;
+        item->value->settled = false;
+    }
+    source->tentative = 0;
+    //این تنتیتیو رو حسین نزاشته بود من به کلاس نود اضافه کردم تا هر دفعه نزدیک ترین فاصله رو تا اون کافه حساب کنه  
+    while (true)
+    {
+        Node* closest = nullptr;
+        for (auto* item = allNodes_.head(); item != nullptr; item = item->next)
+        {
+            // سدلد برای این هست که اگر نزدیک ترین فاصبله یک کافه با کافه مبدا حساب شده بود و قطعی بود دیگه بررسی نکنیم و در کنار تنتیتیو ازش استفاده کردم
+            Node* node = item->value;
+            if (!node->settled && node->tentative >= 0 && (closest == nullptr || node->tentative < closest->tentative))  // نزدیک ترین کافه پیدا نشده و باید اولین کافه مورد بررسی یا نزدیک تر از بقیه کافه ها بود 
+            {
+                closest = node;
+            }
+        }
+        if (closest == nullptr) // دور آخر حلقه هست
+            break;
+        closest->settled = true;// هر دفعه یم فاصله رو قطعی می کنیم
+
+        for (auto* item = closest->edges.head(); item != nullptr; item = item->next)
+        {
+            Edge& edge = item->value;
+            if (edge.closed || edge.target->settled) //اگه خیابون بسته‌ست یا قطعی شده میریم سراغ یال بعد
+                continue;
+
+            long long candidate = closest->tentative + edge.cost;
+
+            if (edge.target->tentative < 0 || candidate < edge.target->tentative) //اگر تا حالا بررسی نشده یا فاصله کوتاه تری هست تنتیتیو برابر کاندید میشه
+            {
+                edge.target->tentative = candidate;
+            }
+        }
+            
+        source->dijkstraResults.clear();
+        for (auto* item = allNodes_.head(); item != nullptr; item = item->next) 
+        {
+            source->dijkstraResults.pushBack(DijkstraResult{ item->value->number, item->value->tentative });
+        }
+        source->dijkstraCacheVersion = graphVersion_;
     }
 }
