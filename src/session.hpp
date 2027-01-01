@@ -12,10 +12,10 @@ class session
 {
 private:
 //این در اصل همون نقشه ای هستش که روش عملیات انجام میدیم 
-Graph graph;
+Graph graph_;
 
 //لیست شرکت‌کنندگان فقط از داخل Session قابل تغییر است، اما کلاس‌های دیگر می‌توانند محتویات آن را بخوانند.
-DynamicList<int> participants;
+DynamicList<int> participants_;
 //اینم که نتایجو به صورت یه استرینگ میچسبونه به هم 
 std::string result();
 
@@ -33,10 +33,10 @@ public:
 
 
 //اینجا هم یه تابع میسازیم که به فیلد پرایوتمون دسترسی داشته باشیم و بتونیم تغییرشون بدیم 
-     Graph& graph() { return graph; }
+     Graph& graph() { return graph_; }
 //اینم برای ui زده شده که بتونیم دسترسی داشته باشه به شهر و کافه ها ولی نتونه مستقیم تغییرشون بده البته به همراه افراد شرکت کننده یا همونایی که شروع میشه به پیمایش 
    
-    const DynamicList<int>& participants() const { return participants; }
+    const DynamicList<int>& participants() const { return participants_; }
 };
 
 
