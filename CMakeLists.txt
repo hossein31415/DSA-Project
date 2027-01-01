@@ -6,6 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_executable(meetup
     src/main.cpp
+     src/Session.cpp
     src/Graph.cpp
     src/HashTable.cpp
 )

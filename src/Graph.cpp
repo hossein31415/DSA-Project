@@ -159,10 +159,10 @@ bool Graph::hasNode(int number) const
     return res;
 }
 
-void Graph::printDfsOrder() 
-{
-    //TODO ERFAN
-}
+// void Graph::printDfsOrder() 
+// {
+//     //TODO ERFAN
+// }
  
 void printList(const DynamicList<int>& list) 
 {
@@ -260,7 +260,6 @@ void Graph::printDfsOrder() {
 
     dfsOrder(order);
 
-    bool first = true;
 
     printList(order);
 
