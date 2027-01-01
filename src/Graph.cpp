@@ -159,10 +159,15 @@ bool Graph::hasNode(int number) const
     return res;
 }
 
-// void Graph::printDfsOrder() {
-//     // TODO: space-separated, one line; open edges only; independent runs.
-// 
-
+void Graph::printDfsOrder() 
+{
+    //TODO ERFAN
+}
+ 
+void printList(const DynamicList<int>& list) 
+{
+    //TODO ERFAN
+}
 void Graph::printFairMeetingNodes(const DynamicList<int>& participants) {
     // TODO: skip cafes unreachable for anyone; print all best cafes
     // in ascending order (ties within kScoreTolerance), else "None".
@@ -299,12 +304,94 @@ void Graph::ensureDistances(Node* source)
                 edge.target->tentative = candidate;
             }
         }
-            
-        source->dijkstraResults.clear();
-        for (auto* item = allNodes_.head(); item != nullptr; item = item->next) 
+    }
+    source->dijkstraResults.clear();
+    for (auto* item = allNodes_.head(); item != nullptr; item = item->next) 
+    {
+        source->dijkstraResults.pushBack(DijkstraResult{ item->value->number, item->value->tentative });
+    }
+    source->dijkstraCacheVersion = graphVersion_;
+}
+
+struct Scored
+{
+    int number;
+    double score;
+};
+
+void Graph::bestCafes(const DynamicList<int>& participants, DynamicList<int>& best) 
+{
+    if (participants.isEmpty())
+        return;
+
+    using Cursor = DynamicList<DijkstraResult>::Item*;
+    DynamicList<Cursor> cursors;
+    for (auto* item = participants.head(); item != nullptr ; item=item->next) 
+    {
+        Node* source = nodes_.find(item->value);
+        if (source == nullptr) 
+            return;
+        ensureDistances(source);
+        cursors.pushBack(source->dijkstraResults.head());
+    }
+
+  
+    DynamicList<Scored> scores;
+    double minimum = 0.0;
+    const long long n = participants.size();
+
+    for (auto* cafe = allNodes_.head(); cafe != nullptr; cafe = cafe->next)
+    {
+        bool reachable = true;
+        long long total = 0;
+        long double differences = 0;
+        for (auto* i = cursors.head(); i != nullptr && reachable; i = i->next) 
         {
-            source->dijkstraResults.pushBack(DijkstraResult{ item->value->number, item->value->tentative });
+            const long long di = i->value->value.distance;
+            if (di < 0) 
+            {
+                reachable = false;
+                break;
+            }
+            total += di;
+            for (auto* j = i->next; j != nullptr; j = j->next)
+            {
+                const long  long dj = j->value->value.distance;
+                if (dj >= 0) differences += di > dj ? di - dj : dj - di;
+            }
         }
-        source->dijkstraCacheVersion = graphVersion_;
+
+        if (reachable) 
+        {
+            double fair;
+            if (n > 1)
+            {
+                fair = static_cast<double>(differences / (n * (n - 1) / 2));
+            }
+            else
+            {
+                fair = 0.0;
+            }
+            const double average = static_cast<double>(total)/n;
+            const double score = alpha_ * fair + (1.0 - alpha_) * average;
+            if (scores.isEmpty() || score < minimum)
+            {
+                minimum = score;
+            }
+            scores.pushBack(Scored{ cafe->value->number,score});
+        }
+
+        for (auto* i = cursors.head(); i != nullptr; i = i->next)
+        {
+            i->value = i->value->next;
+        }
+    }
+
+    for (auto* item = scores.head() ; item != nullptr; item = item->next) 
+    {
+        if (item->value.score - minimum  <= kScoreTolerance) 
+        {
+            best.pushBack(item->value.number);
+        }
     }
 }
