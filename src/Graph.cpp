@@ -166,7 +166,15 @@ void Graph::printDfsOrder()
  
 void printList(const DynamicList<int>& list) 
 {
-    //TODO ERFAN
+     for (auto* item = list.head(); item != nullptr; item = item->next) {
+        if (item != list.head()) {
+            std::cout << ' ';
+        }
+
+        std::cout << item->value;
+    }
+
+    std::cout << '\n';
 }
 void Graph::printFairMeetingNodes(const DynamicList<int>& participants)
 {
@@ -254,16 +262,9 @@ void Graph::printDfsOrder() {
 
     bool first = true;
 
-    for (auto* item = order.head(); item != nullptr; item = item->next) {
-        if (!first) {
-            std::cout << " ";
-        }
+    printList(order);
 
-        std::cout << item->value;
-        first = false;
-    }
-
-    std::cout << '\n';
+   
 }
 
 
