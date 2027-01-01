@@ -104,6 +104,19 @@ bool Graph::updateEdge(int a, int b, int cost)
     return true;
 }
 
+bool Graph::removeEdge(int a, int b) 
+{
+    if (!hasEdge(a,b))
+        return false;
+    Node* u  = nodes_.find(a);
+    Node* v = nodes_.find(b);
+    u->edges.removeFirstIf(  [v](Edge& e) { return e.target == v;}  );
+    v->edges.removeFirstIf(  [u](Edge& e) { return e.target == u; }  );
+    invalidateDijkstraCache();
+    return true;
+}
+
+
 bool Graph::closeEdge(int a, int b) 
 {
     Edge* from = nullptr;
