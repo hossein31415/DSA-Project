@@ -1,7 +1,7 @@
 #include "Graph.hpp"
 #include "DynamicList.hpp"
 #include <iostream>
-
+using namespace std;
 //اضافه کردن یک کافه
 bool Graph::addNode(int number) 
 {
@@ -168,19 +168,26 @@ void printList(const DynamicList<int>& list)
 {
     //TODO ERFAN
 }
-void Graph::printFairMeetingNodes(const DynamicList<int>& participants) {
-    // TODO: skip cafes unreachable for anyone; print all best cafes
-    // in ascending order (ties within kScoreTolerance), else "None".
-    // Use cached distances when the version matches.
+void Graph::printFairMeetingNodes(const DynamicList<int>& participants)
+{
+    DynamicList<int> best;
+    bestCafes(participants, best);
+    if (best.isEmpty()) 
+        cout << "\n";
+    else printList(best);
 }
 
-void Graph::setFairMode() {
-    // TODO
+void Graph::setFairMode() 
+{
+    alpha_ = 1.0;
 }
 
-bool Graph::setWeightedMode(double alpha) {
-    // TODO: alpha must be in [0, 1].
-    return false;
+bool Graph::setWeightedMode(double alpha)
+{
+    if (!(alpha >= 0.0 && alpha <= 1.0)) 
+        return false;
+    alpha_ = alpha;
+    return true;
 }
 
 void Graph::invalidateDijkstraCache() 
