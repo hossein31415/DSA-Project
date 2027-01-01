@@ -24,6 +24,9 @@ public:
     template <typename Pred>
     bool removeFirstIf(Pred pred);
 
+    template <typename Comp>
+    void insertSorted(const T& value, Comp copm);
+
 private:
     Item* head_ = nullptr;
     Item* tail_ = nullptr;
@@ -102,4 +105,31 @@ bool DynamicList<T>::removeFirstIf(Pred pred) {
     return false;
 }
 
+// این متد رو سفرنگ نداشت چون عمل مقایسه و کپی تعریف نشده برای همین ی لامبدا برای مقایسه از متد دریافت می کنیم
+template <typename T>
+template <typename Comp>
+void DynamicList<T>::insertSorted(const T& value, Comp comp)
+{
+    Item* previous = nullptr;
+    Item* current = head_;
+    while (current != nullptr && !comp(value, current->value)) 
+    {
+        previous = current;
+        current = current->next;
+    }
+    Item* item = new Item{ value, current };
+    if (previous == nullptr)
+    {
+        head_ = item;
+    }
+    else
+    {
+        previous->next= item;
+    }
+    if (current == nullptr)
+    {
+        tail_ = item;
+    }
+    ++size_;
+}
 #endif
