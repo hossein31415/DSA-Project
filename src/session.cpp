@@ -34,7 +34,7 @@ if (*end != '\0' || errno == ERANGE ||
 }
 
 //اینم تابع کمکی برای خوندن اعدا اعشاری هستش د راصل 
-bool readDouble(std::istream& in,int& value){
+bool readDouble(std::istream& in,double& value){
 
     //برای بررسی تعنبار ورودی هستش مثل تابع بالایی
     std::string token;
@@ -169,3 +169,162 @@ std::string session::result(){
     
 }
 
+session::Status session::execute(const std::string& line, std::string& output,std::string& error){
+//چون ممکنه این تابع چشت سر هم انجام بشه باید دستورات قبلی پاک بشن 
+    output.clear();
+    error.clear();
+
+    std::istringstream in(line);
+    std::string command;
+
+    if (!(in >> command))
+    {
+        return Status::Ok;
+    }
+
+    //برای اینکه خیلی ساده با صدا زدن یه تابع ارور رو نشون بدیم 
+    auto fail = [&error](const char* message){
+        error = message;
+        return Status::Error;
+    };
+    
+
+    auto reportIfGroup = [this,&output](){
+        
+        if (!participants_.isEmpty())
+        {
+            output = result();
+
+        }
+         
+        return Status::Ok;
+    };
+
+
+    //از اینجا میخوایم دستورات رو شروع کنیم به مدیریت کردن 
+
+    if (command == "exit" || command == "test")
+    {
+        if (!atEnd(in))
+        {
+            return fail("unexpected argument");
+        }
+        
+
+        if (command == "exit")
+        {
+            return Status::Exit;
+        }
+        
+        DynamicList<int> order;
+
+        graph_.dfsOrder(order);
+        for (auto* item = order.head(); item != nullptr; item = item->next) {
+            if (!output.empty()) output += ' ';
+            output += std::to_string(item->value);
+        }
+        
+        if (output.empty()) output = "\n"; 
+        return Status::Ok;
+    }
+    
+    if (command == "join" || command == "left")
+    {
+        int node = 0;
+
+        if (!readInt(in,node) || !atEnd(in))
+        {
+             return fail("expected one cafe number");
+        }
+        if (!graph_.hasNode(node))
+        {
+            return fail("unknown cafe");
+        }
+        
+        if (command == "join")
+        {
+           participants_.pushBack(node);
+        }
+        else if (!participants_.removeFirstIf([node](int x) { return x == node; }))
+        {
+            return fail("nobody starts at that cafe");
+        }
+        
+        output = result();
+        return Status::Ok;
+        
+    }
+    
+    if (command == "update" || command == "add")
+    {
+        int u = 0 , v = 0 , cost = 0;
+
+        if (!readInt(in, u) || !readInt(in, v) || !readInt(in, cost) || !atEnd(in)) {
+            return fail("expected <u> <v> <cost>");
+        }
+        
+        const bool ok = command == "add" ? graph_.addEdge(u , v , cost) : graph_.updateEdge(u , v , cost);
+
+        return ok ? reportIfGroup() : fail("invalid street or cost");
+    }
+    
+    if (command == "close" || command == "open" || command == "remove")
+    {
+        int u = 0 , v = 0;
+        if (!readInt(in, u) || !readInt(in, v) || !atEnd(in)) 
+        {
+            return fail("expected <u> <v>");
+        }
+        
+        bool ok = false;
+
+        if (command == "close")
+        {
+            ok = graph_.closeEdge(u , v);
+        }
+        else if (command == "open")
+        {
+            ok = graph_.openEdge(u , v);
+        }
+        else
+        {
+            //قراره همچین توابعی رو اماده سازی کنه همتیمیم 
+            ok = graph_.removeEdge(u, v);
+        }
+        
+        return ok ? reportIfGroup() : fail("no such street");
+        
+    }
+    
+    if (command == "mode")
+    {
+        std::string mode;
+
+        in >> mode;
+        if (mode == "fair")
+        {
+            if (!atEnd(in))
+            {
+                return fail("unexpected argument");
+            }
+            
+            graph_.setFairMode();
+            return reportIfGroup();
+        }
+        
+        if (mode == "weighted")
+        {
+            double ashar = 0.0;
+            
+            if (!readDouble(in, ashar) || !atEnd(in) || !graph_.setWeightedMode(ashar)) {
+                return fail("weight must be a number in [0, 1]");
+            }
+            
+            return reportIfGroup();
+        }
+        
+        return fail("unknown mode");
+    }
+    return fail("unknown command");
+    
+}

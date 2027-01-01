@@ -20,6 +20,10 @@ public:
 
     void setFairMode();
     bool setWeightedMode(double alpha);
+    void dfsOrder(DynamicList<int>& order);
+    void bestCafes(DynamicList<int>& participants_ , DynamicList<int>& best);
+    bool removeEdge(int u,int v);
+
 
 private:
     HashTable nodes_;
