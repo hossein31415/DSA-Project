@@ -78,5 +78,66 @@ bool nextLine(std::istream& in,std::istringstream& fields){
 
 bool session::load(std::istream& in,std::string& error){
     
+//فیلدس در اصل همون نماینده خط به خط هست و in کل ورودی رو میگیره 
+    std::istringstream fields;
+
+    int nodeCount = 0;
+    int edgeCount = 0;
+
+    //اینجا در اصل خط اول رو بررسی میکنه و مقدار دهی های گره ها و یال ها رو میده در ضمن ارور ها و مشکلات ورودی رو هم داره هندل میکنه با توابع کمکی که نوشتم 
+    if (!nextLine(in, fields) || !readInt(fields, nodeCount) ||
+    !readInt(fields, edgeCount) || !atEnd(fields) ||
+    nodeCount < 0 || edgeCount < 0) {
+    error = "invalid header";
+    return false;
+    }
+
+
+    //از اینجا به بعد وارد خط بعدی میشیم یعنی قرار دادن گره ها و یا راس ها تو گراف 
+    if (nodeCount > 0)
+    {
+        if (!nextLine(in,fields))
+        {
+            error =  "missing node numbers";
+
+            return false;
+        }
+        
+        for (int i = 0; i < nodeCount; i++)
+        {
+            int adad = 0;
+
+            if (!readInt(fields,adad) || !graph_.addNode(adad))
+            {
+                error = "invalid or duplicate node number";
+
+                return false;
+            }
+            
+        }
+        
+
+        if (!atEnd(fields))
+        {
+            error = "too many node numbers";
+
+            return false;
+        }
+        
+    }
+    //حالا میریم سراغ اضافه کردن هزینه ها و یال های گرافمون که میشه همون خیابون ها 
+    for (int i = 0; i < edgeCount; i++)
+    {
+        int u = 0 , v = 0 , cost = 0;
+
+        if (!nextLine(in, fields) || !readInt(fields, u) || !readInt(fields, v) ||
+            !readInt(fields, cost) || !atEnd(fields) || !graph_.addEdge(u, v, cost)) {
+            error = "invalid street #" + std::to_string(i + 1);
+            return false;
+        }
+        
+    }
+    
+    return true;
 }
 
