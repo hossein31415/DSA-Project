@@ -141,3 +141,31 @@ bool session::load(std::istream& in,std::string& error){
     return true;
 }
 
+std::string session::result(){
+    //قراره بهترین انتخابا در این لینکد لیست یه طرفه باشه یا همین داینامیک لیسته 
+    DynamicList<int> best;
+    
+    //این متد ها رو قراره هم تیمیم در اصل اضافه بکنه و در نهایت که مرج بدیم درست بشه 
+    graph_.bestCafes(participants_ , best);
+
+    if (best.isEmpty())
+    {
+        return "None";
+    }
+
+    std::string text;
+
+    for (auto item = best.head();item != nullptr; item = item->next)
+    {
+        if (!text.empty())
+        {
+            text += ' ';
+        }
+        text += std::to_string(item->value);
+        
+    }
+    return text;
+    
+    
+}
+
